@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Registration Form with JS Validation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:        #0e0e12;
+      --surface:   #16161d;
+      --border:    #2a2a38;
+      --accent:    #7c6aff;
+      --accent2:   #ff6a9b;
+      --success:   #2ecc71;
+      --error:     #ff4d6d;
+      --text:      #e8e8f0;
+      --muted:     #6b6b8a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      font-family: 'DM Sans', sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+      background-image:
+        radial-gradient(ellipse 60% 50% at 20% 20%, rgba(124,106,255,0.12) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(255,106,155,0.10) 0%, transparent 70%);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 500px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 44px 40px 40px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5);
+      animation: slideUp 0.6s cubic-bezier(0.22,1,0.36,1) both;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .card-header {
+      margin-bottom: 32px;
+    }
+
+    .card-header h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #7c6aff, #ff6a9b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+    }
+
+    .card-header p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 6px;
+    }
+
+    /* FORM GROUPS */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+      animation: fadeIn 0.5s ease both;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateX(-8px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .form-group:nth-child(1) { animation-delay: 0.1s; }
+    .form-group:nth-child(2) { animation-delay: 0.15s; }
+    .form-group:nth-child(3) { animation-delay: 0.2s; }
+    .form-group:nth-child(4) { animation-delay: 0.25s; }
+    .form-group:nth-child(5) { animation-delay: 0.3s; }
+    .form-group:nth-child(6) { animation-delay: 0.35s; }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-wrap .icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      pointer-events: none;
+      opacity: 0.5;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 14px 12px 40px;
+      background: #1e1e28;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s, background 0.25s;
+    }
+
+    input:focus {
+      border-color: var(--accent);
+      background: #22222e;
+      box-shadow: 0 0 0 3px rgba(124,106,255,0.15);
+    }
+
+    input.valid {
+      border-color: var(--success);
+      box-shadow: 0 0 0 3px rgba(46,204,113,0.12);
+    }
+
+    input.invalid {
+      border-color: var(--error);
+      box-shadow: 0 0 0 3px rgba(255,77,109,0.12);
+    }
+
+    /* ERROR MESSAGES */
+    .error-msg {
+      display: none;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.78rem;
+      color: var(--error);
+      margin-top: 5px;
+      animation: shake 0.3s ease;
+    }
+
+    .error-msg.show {
+      display: flex;
+    }
+
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25%      { transform: translateX(-4px); }
+      75%      { transform: translateX(4px); }
+    }
+
+    /* SUCCESS TICK */
+    .tick {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 1rem;
+      display: none;
+    }
+
+    .valid ~ .tick  { display: block; color: var(--success); }
+
+    /* SUBMIT BUTTON */
+    .submit-btn {
+      width: 100%;
+      padding: 14px;
+      margin-top: 8px;
+      background: linear-gradient(135deg, #7c6aff, #ff6a9b);
+      border: none;
+      border-radius: 12px;
+      color: #fff;
+      font-family: 'Syne', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s, box-shadow 0.2s;
+      box-shadow: 0 6px 24px rgba(124,106,255,0.35);
+    }
+
+    .submit-btn:hover {
+      opacity: 0.92;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 30px rgba(124,106,255,0.45);
+    }
+
+    .submit-btn:active { transform: translateY(0); }
+
+    /* SUCCESS BANNER */
+    .success-banner {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: rgba(46,204,113,0.1);
+      border: 1px solid rgba(46,204,113,0.4);
+      border-radius: 10px;
+      padding: 14px 18px;
+      margin-top: 18px;
+      color: var(--success);
+      font-size: 0.92rem;
+      font-weight: 500;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .success-banner.show { display: flex; }
+
+    /* DIVIDER */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 28px 0 24px;
+    }
+
+    .rules-box {
+      background: #12121a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 28px;
+    }
+
+    .rules-box h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .rules-box ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .rules-box li {
+      font-size: 0.8rem;
+      color: var(--muted);
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+
+    .rules-box li::before {
+      content: '▸';
+      color: var(--accent2);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="card-header">
+    <h1>Create Account</h1>
+    <p>All fields are validated with JavaScript</p>
+  </div>
+
+  <!-- VALIDATION RULES SUMMARY -->
+  <div class="rules-box">
+    <h3>Validation Rules</h3>
+    <ul>
+      <li>First Name — alphabets only, min 6 characters</li>
+      <li>Password — minimum 6 characters</li>
+      <li>Email — must follow name@domain.com pattern</li>
+      <li>Mobile Number — exactly 10 digits</li>
+      <li>Last Name &amp; Address — must not be empty</li>
+    </ul>
+  </div>
+
+  <form id="regForm" novalidate>
+
+    <!-- ROW: First Name + Last Name -->
+    <div class="form-row">
+
+      <!-- a) FIRST NAME -->
+      <div class="form-group">
+        <label for="firstName">First Name</label>
+        <div class="input-wrap">
+          <span class="icon">👤</span>
+          <input type="text" id="firstName" placeholder="e.g. Ramesh"/>
+          <span class="tick">✔</span>
+        </div>
+        <span class="error-msg" id="firstNameErr">⚠ Alphabets only, min 6 chars</span>
+      </div>
+
+      <!-- e) LAST NAME -->
+      <div class="form-group">
+        <label for="lastName">Last Name</label>
+        <div class="input-wrap">
+          <span class="icon">👤</span>
+          <input type="text" id="lastName" placeholder="e.g. Kumar"/>
+          <span class="tick">✔</span>
+        </div>
+        <span class="error-msg" id="lastNameErr">⚠ Last name cannot be empty</span>
+      </div>
+
+    </div>
+
+    <!-- b) PASSWORD -->
+    <div class="form-group">
+      <label for="password">Password</label>
+      <div class="input-wrap">
+        <span class="icon">🔒</span>
+        <input type="password" id="password" placeholder="Min 6 characters"/>
+        <span class="tick">✔</span>
+      </div>
+      <span class="error-msg" id="passwordErr">⚠ Password must be at least 6 characters</span>
+    </div>
+
+    <!-- c) EMAIL -->
+    <div class="form-group">
+      <label for="email">Email Address</label>
+      <div class="input-wrap">
+        <span class="icon">✉</span>
+        <input type="text" id="email" placeholder="name@domain.com"/>
+        <span class="tick">✔</span>
+      </div>
+      <span class="error-msg" id="emailErr">⚠ Enter a valid email: name@domain.com</span>
+    </div>
+
+    <!-- d) MOBILE -->
+    <div class="form-group">
+      <label for="mobile">Mobile Number</label>
+      <div class="input-wrap">
+        <span class="icon">📱</span>
+        <input type="text" id="mobile" placeholder="10-digit number" maxlength="10"/>
+        <span class="tick">✔</span>
+      </div>
+      <span class="error-msg" id="mobileErr">⚠ Enter exactly 10 digits</span>
+    </div>
+
+    <!-- e) ADDRESS -->
+    <div class="form-group">
+      <label for="address">Address</label>
+      <div class="input-wrap">
+        <span class="icon">🏠</span>
+        <input type="text" id="address" placeholder="Your full address"/>
+        <span class="tick">✔</span>
+      </div>
+      <span class="error-msg" id="addressErr">⚠ Address cannot be empty</span>
+    </div>
+
+    <button type="submit" class="submit-btn">REGISTER NOW →</button>
+
+    <div class="success-banner" id="successBanner">
+      🎉 Registration Successful! All fields are valid.
+    </div>
+
+  </form>
+</div>
+
+<script>
+  /* ================================================
+     JAVASCRIPT VALIDATION — Registration Form
+     Rules:
+     a) First Name  : alphabets only, min 6 chars
+     b) Password    : min 6 chars
+     c) Email       : must match name@domain.com
+     d) Mobile      : exactly 10 digits
+     e) Last Name   : not empty
+        Address     : not empty
+  ================================================ */
+
+  // ---- Utility: show/hide error & mark input state ----
+  function setValid(inputEl, errEl) {
+    inputEl.classList.remove('invalid');
+    inputEl.classList.add('valid');
+    errEl.classList.remove('show');
+  }
+
+  function setInvalid(inputEl, errEl) {
+    inputEl.classList.remove('valid');
+    inputEl.classList.add('invalid');
+    errEl.classList.add('show');
+  }
+
+  function clearState(inputEl, errEl) {
+    inputEl.classList.remove('valid', 'invalid');
+    errEl.classList.remove('show');
+  }
+
+  // ---- Individual validators ----
+
+  // a) First Name: only alphabets, length >= 6
+  function validateFirstName() {
+    const input = document.getElementById('firstName');
+    const err   = document.getElementById('firstNameErr');
+    const val   = input.value.trim();
+    const regex = /^[A-Za-z]{6,}$/;
+    if (regex.test(val)) { setValid(input, err); return true; }
+    else                  { setInvalid(input, err); return false; }
+  }
+
+  // b) Password: length >= 6
+  function validatePassword() {
+    const input = document.getElementById('password');
+    const err   = document.getElementById('passwordErr');
+    const val   = input.value;
+    if (val.length >= 6) { setValid(input, err); return true; }
+    else                  { setInvalid(input, err); return false; }
+  }
+
+  // c) Email: standard pattern name@domain.com
+  function validateEmail() {
+    const input = document.getElementById('email');
+    const err   = document.getElementById('emailErr');
+    const val   = input.value.trim();
+    // Regex: local@domain.tld — requires at least one dot in domain
+    const regex = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+    if (regex.test(val)) { setValid(input, err); return true; }
+    else                  { setInvalid(input, err); return false; }
+  }
+
+  // d) Mobile: exactly 10 digits
+  function validateMobile() {
+    const input = document.getElementById('mobile');
+    const err   = document.getElementById('mobileErr');
+    const val   = input.value.trim();
+    const regex = /^\d{10}$/;
+    if (regex.test(val)) { setValid(input, err); return true; }
+    else                  { setInvalid(input, err); return false; }
+  }
+
+  // e) Last Name: not empty
+  function validateLastName() {
+    const input = document.getElementById('lastName');
+    const err   = document.getElementById('lastNameErr');
+    const val   = input.value.trim();
+    if (val.length > 0) { setValid(input, err); return true; }
+    else                 { setInvalid(input, err); return false; }
+  }
+
+  // e) Address: not empty
+  function validateAddress() {
+    const input = document.getElementById('address');
+    const err   = document.getElementById('addressErr');
+    const val   = input.value.trim();
+    if (val.length > 0) { setValid(input, err); return true; }
+    else                 { setInvalid(input, err); return false; }
+  }
+
+  // ---- Live validation on input events ----
+  document.getElementById('firstName').addEventListener('input', validateFirstName);
+  document.getElementById('password').addEventListener('input', validatePassword);
+  document.getElementById('email').addEventListener('input', validateEmail);
+  document.getElementById('mobile').addEventListener('input', function() {
+    // Allow digits only while typing
+    this.value = this.value.replace(/\D/g, '');
+    validateMobile();
+  });
+  document.getElementById('lastName').addEventListener('input', validateLastName);
+  document.getElementById('address').addEventListener('input', validateAddress);
+
+  // ---- Form Submit ----
+  document.getElementById('regForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const banner = document.getElementById('successBanner');
+    banner.classList.remove('show');
+
+    // Run all validators
+    const results = [
+      validateFirstName(),
+      validatePassword(),
+      validateEmail(),
+      validateMobile(),
+      validateLastName(),
+      validateAddress()
+    ];
+
+    const allValid = results.every(Boolean);
+
+    if (allValid) {
+      banner.classList.add('show');
+      // Scroll to banner
+      banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  });
+</script>
+
+</body>
+</html>
